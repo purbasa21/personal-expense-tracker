@@ -1,1 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rupee Ledger – Personal Expense Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0f2f2c;--ink2:#1b4642;--bg:#ecf0ee;--card:#fff;--line:#dce4e1;--text:#13201e;--muted:#5b6d6a;--accent:#f2a33a;--danger:#c8402f;--ok:#1f8a5b;--soft:#f4f7f6;--shadow:0 1px 2px rgba(15,47,44,.07),0 10px 30px rgba(15,47,44,.07)}
+@media(prefers-color-scheme:dark){:root{--bg:#0b1514;--card:#122220;--line:#25403c;--text:#e8f0ee;--muted:#92a8a4;--soft:#0e1c1a;--ink:#08201e;--ink2:#14403b;--shadow:none}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:'DM Sans',system-ui,sans-serif;line-height:1.5}
+h1,h2,h3,.disp{font-family:'Bricolage Grotesque','DM Sans',sans-serif;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
 
+/* hero */
+.hero{background:var(--ink);color:#f2f7f6;padding:22px 0 110px;background-image:repeating-linear-gradient(0deg,transparent 0 35px,rgba(255,255,255,.045) 35px 36px)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.2rem}
+.logo{width:34px;height:34px;border-radius:10px;background:var(--accent);color:#2b1b00;display:grid;place-items:center;font-weight:800}
+.btn{border:0;border-radius:11px;padding:10px 18px;font-weight:700;cursor:pointer;transition:transform .12s,background .15s}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:var(--accent);color:#2b1b00}.btn.primary:hover{background:#f7b65a}
+.btn.ghost{background:transparent;border:1px solid var(--line)}
+.btn.light{background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.2)}
+.btn.danger{background:var(--danger);color:#fff}
+.btn:disabled{opacity:.6;cursor:wait}
+.hello{margin-top:38px;color:#a9c4bf}
+.amt{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:clamp(2.8rem,9vw,5rem);letter-spacing:-.035em;line-height:1.05}
+.amt span{color:var(--accent)}
+.budget{margin-top:22px;max-width:520px}
+.budget .l{display:flex;justify-content:space-between;font-size:.9rem;color:#a9c4bf;margin-bottom:6px}
+.budget .l button{background:none;border:0;color:var(--accent);cursor:pointer;font-weight:700;padding:0}
+.bar{height:10px;border-radius:99px;background:rgba(255,255,255,.14);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:99px;background:var(--ok);width:0;transition:width .6s}
+
+/* layout */
+main{margin-top:-78px;padding-bottom:50px;display:grid;grid-template-columns:1fr 340px;gap:20px}
+@media(max-width:900px){main{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow)}
+.stats{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+@media(max-width:820px){.stats{grid-template-columns:1fr 1fr}}
+.stat{padding:16px 18px}
+.stat span{color:var(--muted);font-size:.85rem}
+.stat b{display:block;font-family:'Bricolage Grotesque',sans-serif;font-size:1.45rem;margin-top:2px}
+.stat small{font-size:.8rem;font-weight:700}
+.up{color:var(--danger)}.down{color:var(--ok)}
+
+.panel{padding:20px}
+.panel h2{font-size:1.15rem}
+.sub{color:var(--muted);font-size:.88rem;margin:2px 0 0}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0 8px}
+.tools input,.tools select{background:var(--soft);border:1px solid var(--line);border-radius:11px;padding:9px 12px;flex:1;min-width:130px}
+.day{margin:18px 0 4px;display:flex;justify-content:space-between;font-size:.85rem;font-weight:700;color:var(--muted)}
+.row{display:grid;grid-template-columns:46px 1fr auto auto;gap:12px;align-items:center;padding:11px 8px;border-radius:12px}
+.row:hover{background:var(--soft)}
+.ico{width:46px;height:46px;border-radius:13px;display:grid;place-items:center;font-size:1.3rem}
+.row h3{font-size:1rem;font-weight:700}
+.row p{margin:0;color:var(--muted);font-size:.84rem;overflow-wrap:anywhere}
+.tag{display:inline-block;padding:1px 8px;border-radius:99px;font-size:.75rem;font-weight:700;margin-right:6px}
+.price{font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:1.1rem;white-space:nowrap}
+.acts{display:flex;gap:6px}
+.mini{background:transparent;border:1px solid var(--line);border-radius:9px;padding:6px 11px;cursor:pointer;font-size:.82rem}
+.mini:hover{background:var(--card)}.mini.del:hover{border-color:var(--danger);color:var(--danger)}
+@media(max-width:560px){.row{grid-template-columns:46px 1fr auto}.acts{grid-column:2/-1}}
+.empty{text-align:center;padding:44px 10px;color:var(--muted)}
+.empty .big{font-size:2.4rem}
+.sk{height:62px;margin:8px 0;border-radius:12px;background:linear-gradient(90deg,var(--soft) 25%,var(--line) 50%,var(--soft) 75%);background-size:200% 100%;animation:sh 1.2s infinite}
+@keyframes sh{to{background-position:-200% 0}}
+
+.side{display:flex;flex-direction:column;gap:20px;align-self:start}
+.donut{width:176px;height:176px;border-radius:50%;margin:16px auto;position:relative;background:var(--line)}
+.donut::after{content:"";position:absolute;inset:36px;border-radius:50%;background:var(--card)}
+.donut b{position:absolute;inset:0;display:grid;place-items:center;z-index:1;text-align:center;font-family:'Bricolage Grotesque',sans-serif;font-size:1rem;line-height:1.2}
+.donut b small{display:block;font:400 .75rem 'DM Sans';color:var(--muted)}
+.leg{list-style:none;margin:0;padding:0}
+.leg li{display:flex;align-items:center;gap:8px;padding:5px 0;font-size:.9rem}
+.leg i{width:11px;height:11px;border-radius:3px;flex:none}
+.leg em{margin-left:auto;font-style:normal;color:var(--muted);font-size:.85rem}
+.months{display:flex;align-items:flex-end;gap:10px;height:130px;margin-top:16px}
+.months div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font-size:.75rem;color:var(--muted)}
+.months i{display:block;width:100%;border-radius:8px 8px 3px 3px;background:var(--ink2);min-height:3px;transition:height .6s}
+.months .now i{background:var(--accent)}
+
+/* dialogs */
+dialog{border:0;border-radius:20px;padding:0;width:min(480px,93vw);background:var(--card);color:var(--text);box-shadow:0 24px 70px rgba(0,0,0,.4)}
+dialog::backdrop{background:rgba(6,18,17,.62)}
+.dlg{padding:24px}.dlg h2{margin-bottom:6px}
+label{display:block;font-weight:700;font-size:.85rem;margin:14px 0 5px}
+.dlg input,.dlg textarea{width:100%;background:var(--soft);border:1px solid var(--line);border-radius:11px;padding:10px 12px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--soft);border-radius:99px;padding:6px 13px;cursor:pointer;font-size:.88rem}
+.chip.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.foot{display:flex;justify-content:flex-end;gap:10px;margin-top:20px}
+.err{color:var(--danger);font-size:.9rem;min-height:1.3em;margin-top:10px}
+#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,30px);background:var(--ink2);color:#fff;padding:12px 20px;border-radius:12px;opacity:0;pointer-events:none;transition:.25s;z-index:30;max-width:90vw}
+#toast.show{opacity:1;transform:translate(-50%,0)}#toast.bad{background:var(--danger)}
+footer{text-align:center;color:var(--muted);font-size:.82rem;padding:0 20px 30px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header class="hero"><div class="wrap">
+  <div class="top">
+    <div class="brand"><div class="logo">₹</div>Rupee Ledger</div>
+    <div style="display:flex;gap:8px"><button class="btn light" id="csvBtn">Export CSV</button><button class="btn primary" id="addBtn">Add expense</button></div>
+  </div>
+  <div class="hello" id="hello">Total spent so far</div>
+  <div class="amt" id="total"><span>₹</span>0.00</div>
+  <div class="budget">
+    <div class="l"><span id="budTxt">Monthly budget not set</span><button id="budBtn">Set budget</button></div>
+    <div class="bar"><i id="budBar"></i></div>
+  </div>
+</div></header>
+
+<div class="wrap"><main>
+  <section class="stats">
+    <div class="card stat"><span>This month</span><b id="sMonth">₹0</b><small id="sDiff"></small></div>
+    <div class="card stat"><span>Daily average</span><b id="sAvg">₹0</b><small class="sub">this month</small></div>
+    <div class="card stat"><span>Expenses</span><b id="sCount">0</b><small class="sub">all time</small></div>
+    <div class="card stat"><span>Top category</span><b id="sTop">–</b><small class="sub" id="sTopAmt"></small></div>
+  </section>
+
+  <section class="card panel">
+    <h2>Transactions</h2><p class="sub" id="listSub">Loading your expenses…</p>
+    <div class="tools">
+      <input id="search" type="search" placeholder="Search title or notes" aria-label="Search">
+      <select id="filter" aria-label="Category"><option value="">All categories</option></select>
+      <select id="sort" aria-label="Sort">
+        <option value="new">Newest first</option><option value="old">Oldest first</option>
+        <option value="high">Highest amount</option><option value="low">Lowest amount</option>
+      </select>
+    </div>
+    <div id="rows"></div>
+  </section>
+
+  <aside class="side">
+    <div class="card panel"><h2>Where it goes</h2><p class="sub">Share of total by category</p>
+      <div class="donut" id="donut"><b id="donutTxt"></b></div><ul class="leg" id="legend"></ul></div>
+    <div class="card panel"><h2>Last 6 months</h2><p class="sub">Monthly spending trend</p><div class="months" id="months"></div></div>
+  </aside>
+</main></div>
+<footer>Built with API Gateway, Lambda and DynamoDB · Amounts are stored as integer paise</footer>
+
+<dialog id="formDlg"><div class="dlg">
+  <h2 id="formTitle">Add expense</h2><p class="sub">Fill in the details and save.</p>
+  <label for="fTitle">Title</label><input id="fTitle" maxlength="100" placeholder="e.g. Lunch with friends">
+  <div class="two">
+    <div><label for="fAmount">Amount (₹)</label><input id="fAmount" type="number" min="0.01" step="0.01" placeholder="250.00"></div>
+    <div><label for="fDate">Date</label><input id="fDate" type="date"></div>
+  </div>
+  <label>Category</label><div class="chips" id="chips"></div>
+  <label for="fNotes">Notes (optional)</label><textarea id="fNotes" rows="2" maxlength="500" placeholder="Anything worth remembering"></textarea>
+  <div class="err" id="formErr" role="alert"></div>
+  <div class="foot"><button class="btn ghost" id="cancelBtn" type="button">Cancel</button><button class="btn primary" id="saveBtn" type="button">Save expense</button></div>
+</div></dialog>
+
+<dialog id="delDlg"><div class="dlg">
+  <h2>Delete this expense?</h2><p class="sub" id="delText"></p>
+  <div class="foot"><button class="btn ghost" id="delNo" type="button">Keep it</button><button class="btn danger" id="delYes" type="button">Delete expense</button></div>
+</div></dialog>
+<div id="toast" role="status"></div>
+
+<script>
+// ====== PUT YOUR API INVOKE URL HERE (no trailing slash) ======
+const API = "https://nm4im1l116.execute-api.ap-south-1.amazonaws.com";
+// ==============================================================
+
+const CATS = {Food:["🍽️","#e0662f"],Travel:["🚆","#3b7ddd"],Shopping:["🛍️","#d6639a"],Bills:["💡","#c9a227"],
+  Groceries:["🥬","#1f8a5b"],Entertainment:["🎬","#8a5bd0"],Health:["💊","#17a2a2"],Other:["✦","#6b7c79"]};
+const meta = c => CATS[c] || CATS.Other;
+let expenses=[], editId=null, delId=null, pickedCat="Food", loaded=false;
+const $=id=>document.getElementById(id);
+const rupee=p=>(p/100).toLocaleString("en-IN",{style:"currency",currency:"INR",maximumFractionDigits:2});
+const short=p=>{const r=p/100;return r>=100000?"₹"+(r/100000).toFixed(1)+"L":r>=1000?"₹"+(r/1000).toFixed(1)+"k":"₹"+Math.round(r)};
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pad=n=>String(n).padStart(2,"0");
+const isoDate=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const todayIso=()=>isoDate(new Date());
+const ymOf=d=>d.getFullYear()+"-"+pad(d.getMonth()+1);
+function dayLabel(s){
+  const [y,m,d]=s.split("-").map(Number); const dt=new Date(y,m-1,d), t=new Date(); t.setHours(0,0,0,0);
+  const diff=Math.round((t-dt)/864e5);
+  if(diff===0)return"Today"; if(diff===1)return"Yesterday";
+  return dt.toLocaleDateString("en-IN",{weekday:"short",day:"numeric",month:"short",year:"numeric"});
+}
+function toast(m,bad){const t=$("toast");t.textContent=m;t.className="show"+(bad?" bad":"");setTimeout(()=>t.className="",2800)}
+function getBudget(){try{return Number(localStorage.getItem("rl_budget"))||0}catch(e){return 0}}
+function setBudget(v){try{localStorage.setItem("rl_budget",String(v))}catch(e){}}
+
+async function api(path,method="GET",body){
+  const res=await fetch(API+path,{method,headers:body?{"Content-Type":"application/json"}:undefined,body:body?JSON.stringify(body):undefined});
+  let data={};try{data=await res.json()}catch(e){}
+  if(!res.ok)throw new Error(data.error||data.message||"Request failed ("+res.status+")");
+  return data;
+}
+async function load(){
+  $("rows").innerHTML='<div class="sk"></div><div class="sk"></div><div class="sk"></div>';
+  try{
+    const d=await api("/expenses");
+    const list=Array.isArray(d)?d:(d.expenses||d.items||d.Items||[]);
+    expenses=list.map(e=>({...e,paise:e.amountPaise!=null?Number(e.amountPaise):Math.round(Number(e.amount||0)*100),expenseDate:e.expenseDate||String(e.createdAt||"").slice(0,10)||todayIso()}));
+    loaded=true;
+  }catch(e){
+    expenses=[];loaded=false;
+    $("rows").innerHTML='<div class="empty"><div class="big">⚠️</div><p><b>Could not load expenses.</b><br>'+esc(e.message)+'<br>Check the API URL and CORS settings.</p><button class="btn primary" onclick="load()">Try again</button></div>';
+    $("listSub").textContent="Connection problem";
+    renderStats();return;
+  }
+  render();
+}
+
+function renderStats(){
+  const now=new Date(), ym=ymOf(now), prev=ymOf(new Date(now.getFullYear(),now.getMonth()-1,1));
+  const sum=f=>expenses.filter(f).reduce((s,e)=>s+e.paise,0);
+  const total=sum(()=>true), month=sum(e=>e.expenseDate.startsWith(ym)), last=sum(e=>e.expenseDate.startsWith(prev));
+  const h=now.getHours();
+  $("hello").textContent=(h<12?"Good morning":h<17?"Good afternoon":"Good evening")+" · total spent so far";
+  $("total").innerHTML="<span>₹</span>"+(total/100).toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2});
+  $("sMonth").textContent=rupee(month);
+  const diff=$("sDiff");
+  if(last>0){const pc=Math.round((month-last)/last*100);diff.textContent=(pc>=0?"▲ ":"▼ ")+Math.abs(pc)+"% vs last month";diff.className=pc>=0?"up":"down"}
+  else{diff.textContent="No data for last month";diff.className="sub"}
+  $("sAvg").textContent=rupee(Math.round(month/now.getDate()));
+  $("sCount").textContent=expenses.length;
+  const byCat={};expenses.forEach(e=>byCat[e.category]=(byCat[e.category]||0)+e.paise);
+  const cats=Object.entries(byCat).sort((a,b)=>b[1]-a[1]);
+  $("sTop").textContent=cats.length?cats[0][0]:"–";$("sTopAmt").textContent=cats.length?rupee(cats[0][1]):"";
+  // budget
+  const b=getBudget();
+  if(b>0){const pc=Math.min(100,month/(b*100)*100);$("budBar").style.width=pc+"%";
+    $("budBar").style.background=pc>=100?"var(--danger)":pc>=80?"var(--accent)":"var(--ok)";
+    $("budTxt").textContent=rupee(month)+" of "+rupee(b*100)+" budget ("+Math.round(month/(b*100)*100)+"%)";$("budBtn").textContent="Change"}
+  else{$("budBar").style.width="0";$("budTxt").textContent="Monthly budget not set";$("budBtn").textContent="Set budget"}
+  // donut
+  let acc=0;const stops=[];
+  cats.forEach(([c,v])=>{const s=acc/total*100;acc+=v;stops.push(meta(c)[1]+" "+s+"% "+acc/total*100+"%")});
+  $("donut").style.background=cats.length?"conic-gradient("+stops.join(",")+")":"var(--line)";
+  $("donutTxt").innerHTML=cats.length?short(total)+"<small>total</small>":"<small>No data</small>";
+  $("legend").innerHTML=cats.map(([c,v])=>`<li><i style="background:${meta(c)[1]}"></i>${esc(c)}<em>${Math.round(v/total*100)}% · ${rupee(v)}</em></li>`).join("")||'<li class="sub">Add an expense to see the split.</li>';
+  // months
+  const ms=[];for(let i=5;i>=0;i--){const d=new Date(now.getFullYear(),now.getMonth()-i,1);ms.push({k:ymOf(d),l:d.toLocaleDateString("en-IN",{month:"short"}),v:0})}
+  expenses.forEach(e=>{const m=ms.find(x=>e.expenseDate.startsWith(x.k));if(m)m.v+=e.paise});
+  const mx=Math.max(1,...ms.map(m=>m.v));
+  $("months").innerHTML=ms.map((m,i)=>`<div class="${i===5?"now":""}" title="${rupee(m.v)}"><span>${m.v?short(m.v):""}</span><i style="height:${Math.max(3,m.v/mx*85)}%"></i>${m.l}</div>`).join("");
+  // filter options
+  const f=$("filter"),cur=f.value;
+  f.innerHTML='<option value="">All categories</option>'+cats.map(c=>`<option>${esc(c[0])}</option>`).join("");
+  f.value=cats.some(c=>c[0]===cur)?cur:"";
+}
+
+function render(){
+  renderStats();
+  const q=$("search").value.toLowerCase(),fc=$("filter").value,so=$("sort").value;
+  let list=expenses.filter(e=>(!fc||e.category===fc)&&((e.title||"")+" "+(e.notes||"")).toLowerCase().includes(q));
+  const cmp={new:(a,b)=>b.expenseDate.localeCompare(a.expenseDate)||String(b.createdAt).localeCompare(String(a.createdAt)),
+    old:(a,b)=>a.expenseDate.localeCompare(b.expenseDate),high:(a,b)=>b.paise-a.paise,low:(a,b)=>a.paise-b.paise};
+  list.sort(cmp[so]);
+  const shownTotal=list.reduce((s,e)=>s+e.paise,0);
+  $("listSub").textContent=list.length+" of "+expenses.length+" expenses · "+rupee(shownTotal);
+  if(!list.length){$("rows").innerHTML=expenses.length
+    ?'<div class="empty"><div class="big">🔍</div><p>No expenses match your search or filter.</p></div>'
+    :'<div class="empty"><div class="big">🧾</div><p><b>No expenses yet.</b><br>Add your first expense to start tracking.</p></div>';return}
+  const grouped=so==="new"||so==="old";let html="",last="";
+  list.forEach(e=>{
+    if(grouped&&e.expenseDate!==last){last=e.expenseDate;
+      const dt=list.filter(x=>x.expenseDate===last).reduce((s,x)=>s+x.paise,0);
+      html+=`<div class="day"><span>${dayLabel(last)}</span><span>${rupee(dt)}</span></div>`}
+    const [ic,col]=meta(e.category);
+    html+=`<div class="row"><div class="ico" style="background:${col}22">${ic}</div>
+      <div><h3>${esc(e.title)}</h3><p><span class="tag" style="background:${col}22;color:${col}">${esc(e.category)}</span>${grouped?"":esc(e.expenseDate)+" · "}${esc(e.notes||"")}</p></div>
+      <div class="price">${rupee(e.paise)}</div>
+      <div class="acts"><button class="mini" data-edit="${esc(e.expenseId)}">Edit</button><button class="mini del" data-del="${esc(e.expenseId)}">Delete</button></div></div>`;
+  });
+  $("rows").innerHTML=html;
+}
+
+function drawChips(){
+  $("chips").innerHTML=Object.keys(CATS).map(c=>`<button type="button" class="chip${c===pickedCat?" on":""}" data-cat="${c}">${CATS[c][0]} ${c}</button>`).join("");
+}
+function openForm(e){
+  editId=e?e.expenseId:null;
+  $("formTitle").textContent=e?"Edit expense":"Add expense";
+  $("fTitle").value=e?e.title:"";$("fAmount").value=e?(e.paise/100).toFixed(2):"";
+  $("fDate").value=e?e.expenseDate:todayIso();$("fNotes").value=e?(e.notes||""):"";
+  pickedCat=e?e.category:"Food";
+  if(!CATS[pickedCat])CATS[pickedCat]=["✦","#6b7c79"];
+  drawChips();$("formErr").textContent="";$("formDlg").showModal();
+}
+async function save(){
+  const body={title:$("fTitle").value.trim(),amount:parseFloat($("fAmount").value),category:pickedCat,expenseDate:$("fDate").value,notes:$("fNotes").value.trim()};
+  if(!body.title)return $("formErr").textContent="Enter a title.";
+  if(!(body.amount>0))return $("formErr").textContent="Enter an amount greater than 0.";
+  if(!body.expenseDate)return $("formErr").textContent="Pick a date.";
+  $("saveBtn").disabled=true;
+  try{
+    if(editId)await api("/expenses/"+encodeURIComponent(editId),"PUT",body);else await api("/expenses","POST",body);
+    $("formDlg").close();toast(editId?"Expense updated":"Expense added");await load();
+  }catch(e){$("formErr").textContent=e.message}
+  $("saveBtn").disabled=false;
+}
+async function removeIt(){
+  $("delYes").disabled=true;
+  try{await api("/expenses/"+encodeURIComponent(delId),"DELETE");$("delDlg").close();toast("Expense deleted");await load()}
+  catch(e){$("delDlg").close();toast(e.message,true)}
+  $("delYes").disabled=false;
+}
+function exportCsv(){
+  if(!expenses.length)return toast("Nothing to export yet",true);
+  const q=v=>'"'+String(v??"").replace(/"/g,'""')+'"';
+  const rows=[["Date","Title","Category","Amount (INR)","Notes"],...expenses.map(e=>[e.expenseDate,e.title,e.category,(e.paise/100).toFixed(2),e.notes||""])];
+  const blob=new Blob([rows.map(r=>r.map(q).join(",")).join("\n")],{type:"text/csv"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="expenses-"+todayIso()+".csv";a.click();
+  toast("CSV downloaded");
+}
+
+$("addBtn").onclick=()=>openForm();
+$("cancelBtn").onclick=()=>$("formDlg").close();
+$("saveBtn").onclick=save;
+$("delNo").onclick=()=>$("delDlg").close();
+$("delYes").onclick=removeIt;
+$("csvBtn").onclick=exportCsv;
+$("chips").onclick=e=>{const b=e.target.closest("[data-cat]");if(b){pickedCat=b.dataset.cat;drawChips()}};
+$("budBtn").onclick=()=>{const v=prompt("Monthly budget in ₹ (enter 0 to remove):",getBudget()||"");
+  if(v===null)return;const n=parseFloat(v);if(isNaN(n)||n<0)return toast("Enter a valid number",true);setBudget(n);renderStats()};
+["search","filter","sort"].forEach(id=>$(id).addEventListener(id==="search"?"input":"change",render));
+$("rows").onclick=ev=>{
+  const ed=ev.target.closest("[data-edit]"),dl=ev.target.closest("[data-del]");
+  if(ed)openForm(expenses.find(x=>x.expenseId===ed.dataset.edit));
+  if(dl){const x=expenses.find(i=>i.expenseId===dl.dataset.del);delId=x.expenseId;
+    $("delText").textContent=x.title+" ("+rupee(x.paise)+") will be removed permanently.";$("delDlg").showModal()}
+};
+load();
+</script>
+</body>
+</html>
