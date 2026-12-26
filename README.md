@@ -95,5 +95,5 @@ The Lambda functions were created and updated in the AWS console. The code in `l
 ## Possible Improvements
 - Login with Amazon Cognito so each person sees only their own expenses.
 - Monthly email summary.
-- AWS QuickSight dashboard for expense visualization.
+- AWS QuickSight dashboard for expense visualization..
 _____
